@@ -42,6 +42,7 @@ func preRun(cmd *cobra.Command, args []string) {
 	sudoUser := os.Getenv("SUDO_USER")
 	sudoUID, _ := strconv.Atoi(os.Getenv("SUDO_UID"))
 	sudoGID, _ := strconv.Atoi(os.Getenv("SUDO_GID"))
+	//简单说：SUDO_UID 和 SUDO_GID 代表的是“是谁发起的这次 sudo”，而不是“命令现在以谁的身份在跑”。
 	if sudoUID == 0 && sudoGID == 0 && sudoUser != "" {
 		sudoUserObject, _ := user.Lookup(sudoUser)
 		if sudoUserObject != nil {
@@ -57,6 +58,7 @@ func preRun(cmd *cobra.Command, args []string) {
 		common.Must(logFactory.Start())
 		log.SetStdLogger(logFactory.Logger())
 	}
+	//指定目录不存在则创建指定目录，并切换到指定目录
 	if workingDir != "" {
 		_, err := os.Stat(workingDir)
 		if err != nil {
@@ -67,6 +69,7 @@ func preRun(cmd *cobra.Command, args []string) {
 			log.Fatal(err)
 		}
 	}
+	//如果没有指定配置文件路径和配置目录路径，则默认使用当前目录下的 config.json 文件
 	if len(configPaths) == 0 && len(configDirectories) == 0 {
 		configPaths = append(configPaths, "config.json")
 	}
